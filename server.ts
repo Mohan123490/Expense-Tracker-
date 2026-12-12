@@ -2,7 +2,7 @@ import express from 'express';
 import path from 'node:path';
 import { createApiRouter } from './server/routes.ts';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
   const app = express();
@@ -22,7 +22,10 @@ async function startServer() {
     res.status(404).json({ error: 'API route not found.' });
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  const isProduction =
+    process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
+
+  if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
